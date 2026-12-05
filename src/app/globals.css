@@ -1,26 +1,71 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --rsii-burgundy: #54283B;
+  --rsii-burgundy-dark: #351A29;
+  --rsii-ivory: #F3EDE4;
+  --rsii-ivory-soft: #FAF6F0;
+  --rsii-navy: #172B43;
+  --rsii-gold: #D6B98B;
+  --rsii-lavender: #EAE7EB;
+  --rsii-ink: #24171E;
+  --rsii-muted: #5C4B54;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-burgundy: var(--rsii-burgundy);
+  --color-burgundy-dark: var(--rsii-burgundy-dark);
+  --color-ivory: var(--rsii-ivory);
+  --color-ivory-soft: var(--rsii-ivory-soft);
+  --color-navy: var(--rsii-navy);
+  --color-gold: var(--rsii-gold);
+  --color-lavender: var(--rsii-lavender);
+  --color-ink: var(--rsii-ink);
+  --color-muted: var(--rsii-muted);
+
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-lato), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-script: var(--font-allura), cursive;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--rsii-ivory);
+  color: var(--rsii-ink);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+}
+
+/* Accessible visible focus rings */
+:focus-visible {
+  outline: 2px solid var(--rsii-burgundy);
+  outline-offset: 3px;
+}
+
+.dark-surface :focus-visible {
+  outline-color: var(--rsii-gold);
+}
+
+/* Subtle editorial divider */
+.editorial-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(214, 185, 139, 0.75) 20%,
+    rgba(214, 185, 139, 0.75) 80%,
+    transparent
+  );
 }
