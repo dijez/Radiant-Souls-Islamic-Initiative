@@ -19,6 +19,8 @@ import { NewsletterSection } from "@/components/NewsletterSection";
 import { SectionHeading } from "@/components/SectionHeading";
 import { SeedlingMotif } from "@/components/SeedlingMotif";
 import { PendingNoticeBadge, StatusBadge } from "@/components/StatusBadge";
+import { HeroMotion } from "@/components/motion/HeroMotion";
+import { RevealGroup } from "@/components/motion/RevealGroup";
 
 export default function HomePage() {
   const featuredMedia = MEDIA_REFLECTIONS.find((m) => m.featured) ?? MEDIA_REFLECTIONS[0];
@@ -64,24 +66,33 @@ export default function HomePage() {
     <>
       {/* 1. HERO SECTION */}
       <section className="relative overflow-hidden bg-ivory py-14 sm:py-20 lg:py-24">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <HeroMotion className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="relative lg:col-span-6">
-            <div className="mb-4 inline-flex items-center gap-3">
+            <div data-hero-item className="mb-4 inline-flex items-center gap-3">
               <SeedlingMotif className="h-11 w-11 shrink-0" />
               <span className="text-xs font-bold uppercase tracking-[0.22em] text-burgundy/80">
                 {RSII_ORG.motto}
               </span>
             </div>
 
-            <h1 className="font-serif text-4xl font-semibold leading-[1.12] text-burgundy sm:text-5xl lg:text-[3.35rem]">
+            <h1
+              data-hero-item
+              className="font-serif text-4xl font-semibold leading-[1.12] text-burgundy sm:text-5xl lg:text-[3.35rem]"
+            >
               {RSII_ORG.heroHeading}
             </h1>
 
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-ink/85 sm:text-lg">
+            <p
+              data-hero-item
+              className="mt-6 max-w-xl text-base leading-relaxed text-ink/85 sm:text-lg"
+            >
               {RSII_ORG.heroSupport}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div
+              data-hero-item
+              className="mt-8 flex flex-wrap items-center gap-4"
+            >
               <Link
                 href="/about"
                 className="inline-flex items-center gap-2 rounded-full bg-burgundy px-6 py-3 text-sm font-bold tracking-wide text-ivory shadow-sm transition-colors hover:bg-burgundy-dark"
@@ -97,12 +108,15 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <p className="mt-8 font-script text-2xl text-burgundy/85">
+            <p
+              data-hero-item
+              className="mt-8 font-script text-2xl text-burgundy/85"
+            >
               {RSII_ORG.statement}
             </p>
           </div>
 
-          <div className="lg:col-span-6">
+          <div data-hero-media className="lg:col-span-6">
             <EditorialImage
               src="/images/hero-community.jpg"
               alt="Illustrative artwork of a multi-generational Muslim community gathered warmly in a sunlit courtyard"
@@ -111,15 +125,15 @@ export default function HomePage() {
               sizes="(max-width: 1024px) 100vw, 50vw"
             />
           </div>
-        </div>
+        </HeroMotion>
       </section>
 
       <div className="editorial-rule mx-auto max-w-6xl" aria-hidden="true" />
 
       {/* 2. WHO WE ARE */}
       <section aria-labelledby="who-we-are-heading" className="bg-ivory py-16 sm:py-20">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-6">
+        <RevealGroup className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div data-reveal className="lg:col-span-6">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-burgundy/80">
               Who We Are
             </p>
@@ -129,7 +143,7 @@ export default function HomePage() {
             >
               {RSII_ORG.whoWeAreHeading}
             </h2>
-            <div className="mt-4 h-0.5 w-14 bg-gold" aria-hidden="true" />
+            <div data-reveal-rule className="mt-4 h-0.5 w-14 bg-gold" aria-hidden="true" />
             <p className="mt-5 text-base leading-relaxed text-ink/85 sm:text-lg">
               {RSII_ORG.whoWeAreCopy}
             </p>
@@ -149,14 +163,14 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="lg:col-span-6">
+          <div data-reveal className="lg:col-span-6">
             <EditorialImage
               src="/images/pillar-youth.jpg"
               alt="Illustrative artwork depicting young people and mentors learning and collaborating together"
               aspectClass="aspect-[4/3]"
             />
           </div>
-        </div>
+        </RevealGroup>
       </section>
 
       {/* 3. THREE MAIN PILLARS (Editorial Alternating Rows) */}
@@ -175,57 +189,61 @@ export default function HomePage() {
             {PILLARS.map((pillar, index) => {
               const reversed = index % 2 === 1;
               return (
-                <article
+                <RevealGroup
                   key={pillar.id}
-                  className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12"
+                  direction={reversed ? "right" : "left"}
                 >
-                  <div
-                    className={`lg:col-span-6 ${
-                      reversed ? "lg:order-2" : "lg:order-1"
-                    }`}
-                  >
-                    <EditorialImage
-                      src={pillar.image}
-                      alt={pillar.imageAlt}
-                      aspectClass="aspect-[4/3]"
-                    />
-                  </div>
-                  <div
-                    className={`lg:col-span-6 ${
-                      reversed ? "lg:order-1" : "lg:order-2"
-                    }`}
-                  >
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-navy/80">
-                      {pillar.eyebrow}
-                    </p>
-                    <h3 className="mt-2 font-serif text-3xl font-semibold text-burgundy">
-                      {pillar.title}
-                    </h3>
-                    <p className="mt-4 text-base leading-relaxed text-ink/85">
-                      {pillar.description}
-                    </p>
-                    <ul className="mt-5 space-y-2 text-sm text-muted">
-                      {pillar.focusAreas.map((area) => (
-                        <li key={area} className="flex items-start gap-2.5">
-                          <CheckCircle2
-                            className="mt-0.5 h-4 w-4 shrink-0 text-burgundy"
-                            aria-hidden="true"
-                          />
-                          <span>{area}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="mt-6">
-                      <Link
-                        href={pillar.href}
-                        className="inline-flex items-center gap-2 text-sm font-bold text-burgundy hover:underline hover:decoration-gold hover:underline-offset-4"
-                      >
-                        <span>Explore {pillar.title}</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
+                  <article className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+                    <div
+                      data-reveal
+                      className={`lg:col-span-6 ${
+                        reversed ? "lg:order-2" : "lg:order-1"
+                      }`}
+                    >
+                      <EditorialImage
+                        src={pillar.image}
+                        alt={pillar.imageAlt}
+                        aspectClass="aspect-[4/3]"
+                      />
                     </div>
-                  </div>
-                </article>
+                    <div
+                      data-reveal
+                      className={`lg:col-span-6 ${
+                        reversed ? "lg:order-1" : "lg:order-2"
+                      }`}
+                    >
+                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-navy/80">
+                        {pillar.eyebrow}
+                      </p>
+                      <h3 className="mt-2 font-serif text-3xl font-semibold text-burgundy">
+                        {pillar.title}
+                      </h3>
+                      <p className="mt-4 text-base leading-relaxed text-ink/85">
+                        {pillar.description}
+                      </p>
+                      <ul className="mt-5 space-y-2 text-sm text-muted">
+                        {pillar.focusAreas.map((area) => (
+                          <li key={area} className="flex items-start gap-2.5">
+                            <CheckCircle2
+                              className="mt-0.5 h-4 w-4 shrink-0 text-burgundy"
+                              aria-hidden="true"
+                            />
+                            <span>{area}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-6">
+                        <Link
+                          href={pillar.href}
+                          className="inline-flex items-center gap-2 text-sm font-bold text-burgundy hover:underline hover:decoration-gold hover:underline-offset-4"
+                        >
+                          <span>Explore {pillar.title}</span>
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                </RevealGroup>
               );
             })}
           </div>
@@ -250,10 +268,11 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-10 grid gap-8 md:grid-cols-3">
+          <RevealGroup className="mt-10 grid gap-8 md:grid-cols-3" stagger={0.09}>
             {PROGRAMMES.map((item) => (
               <article
                 key={item.slug}
+                data-reveal
                 className="flex flex-col overflow-hidden rounded-2xl border border-gold/40 bg-ivory-soft shadow-sm transition-shadow hover:shadow-md"
               >
                 <div className="p-4 pb-0">
@@ -293,7 +312,7 @@ export default function HomePage() {
                 </div>
               </article>
             ))}
-          </div>
+          </RevealGroup>
         </div>
       </section>
 
@@ -321,9 +340,12 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="mt-10 grid gap-8 lg:grid-cols-12">
+          <RevealGroup className="mt-10 grid gap-8 lg:grid-cols-12" stagger={0.09}>
             {/* Prominent featured article */}
-            <article className="lg:col-span-7 rounded-2xl border border-gold/45 bg-ivory p-6 shadow-sm sm:p-8">
+            <article
+              data-reveal
+              className="lg:col-span-7 rounded-2xl border border-gold/45 bg-ivory p-6 shadow-sm sm:p-8"
+            >
               {featuredMedia.image && (
                 <EditorialImage
                   src={featuredMedia.image}
@@ -350,7 +372,7 @@ export default function HomePage() {
             </article>
 
             {/* Two smaller articles */}
-            <div className="flex flex-col justify-between gap-6 lg:col-span-5">
+            <div data-reveal className="flex flex-col justify-between gap-6 lg:col-span-5">
               {secondaryMedia.map((article) => (
                 <article
                   key={article.slug}
@@ -382,7 +404,7 @@ export default function HomePage() {
                 designated Islamic scholar or qualified reviewer.
               </div>
             </div>
-          </div>
+          </RevealGroup>
         </div>
       </section>
 
@@ -407,10 +429,11 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <RevealGroup className="mt-10 grid gap-6 md:grid-cols-3" stagger={0.08}>
             {recentNews.map((news) => (
               <article
                 key={news.slug}
+                data-reveal
                 className="flex flex-col overflow-hidden rounded-2xl border border-burgundy/15 bg-ivory-soft shadow-sm"
               >
                 <div className="p-4 pb-0">
@@ -451,7 +474,7 @@ export default function HomePage() {
                 </div>
               </article>
             ))}
-          </div>
+          </RevealGroup>
         </div>
       </section>
 
@@ -468,8 +491,11 @@ export default function HomePage() {
             description="We share genuine project highlights rather than unverified figures. As verified field reports are approved, project updates and summaries will appear here."
           />
 
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            <div className="rounded-2xl border border-gold/30 bg-ivory/5 p-6">
+          <RevealGroup className="mt-10 grid gap-6 md:grid-cols-3" stagger={0.08}>
+            <div
+              data-reveal
+              className="rounded-2xl border border-gold/30 bg-ivory/5 p-6"
+            >
               <StatusBadge status="Active" />
               <h3 className="mt-4 font-serif text-2xl font-semibold text-gold">
                 Weekly Water Access
@@ -481,7 +507,10 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-gold/30 bg-ivory/5 p-6">
+            <div
+              data-reveal
+              className="rounded-2xl border border-gold/30 bg-ivory/5 p-6"
+            >
               <StatusBadge status="Active" />
               <h3 className="mt-4 font-serif text-2xl font-semibold text-gold">
                 Accessible Learning Circles
@@ -493,7 +522,10 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-gold/30 bg-ivory/5 p-6">
+            <div
+              data-reveal
+              className="rounded-2xl border border-gold/30 bg-ivory/5 p-6"
+            >
               <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-gold">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Transparency First</span>
@@ -507,7 +539,7 @@ export default function HomePage() {
                 clearly accounted for.
               </p>
             </div>
-          </div>
+          </RevealGroup>
         </div>
       </section>
 
@@ -521,10 +553,11 @@ export default function HomePage() {
             align="center"
           />
 
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
+          <RevealGroup className="mt-12 grid gap-6 md:grid-cols-2" stagger={0.08}>
             {getInvolvedCards.map((card) => (
               <Link
                 key={card.title}
+                data-reveal
                 href={card.href}
                 className={`group flex flex-col justify-between gap-6 rounded-2xl border border-gold/45 p-7 shadow-sm transition-all hover:-translate-y-0.5 hover:border-burgundy/40 hover:shadow-md sm:flex-row sm:items-center ${card.bgClass}`}
               >
@@ -545,7 +578,7 @@ export default function HomePage() {
                 </div>
               </Link>
             ))}
-          </div>
+          </RevealGroup>
         </div>
       </section>
 

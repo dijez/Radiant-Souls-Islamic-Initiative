@@ -35,6 +35,7 @@ export function SectionHeading({
         {title}
       </h2>
       <div
+        data-reveal-rule
         className={`mt-4 h-0.5 w-14 bg-gold ${isCenter ? "mx-auto" : ""}`}
         aria-hidden="true"
       />

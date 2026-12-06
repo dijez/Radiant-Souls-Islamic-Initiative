@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Logo } from "./Logo";
+import { RevealOnMount } from "./motion/RevealOnMount";
 
 const MAIN_LINKS = [
   { href: "/", label: "Home" },
@@ -132,29 +133,31 @@ export function SiteHeader() {
                 role="menu"
                 className="absolute right-0 mt-2 w-72 rounded-xl border border-gold/45 bg-ivory-soft p-2 shadow-xl"
               >
-                {MORE_LINKS.map((item) => {
-                  const active = pathname.startsWith(item.href);
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      role="menuitem"
-                      onClick={() => setMoreOpen(false)}
-                      className={`block rounded-lg px-3.5 py-2.5 transition-colors ${
-                        active
-                          ? "bg-burgundy/10 text-burgundy"
-                          : "hover:bg-burgundy/5"
-                      }`}
-                    >
-                      <span className="block text-sm font-bold text-burgundy">
-                        {item.label}
-                      </span>
-                      <span className="mt-0.5 block text-xs text-muted">
-                        {item.description}
-                      </span>
-                    </Link>
-                  );
-                })}
+                <RevealOnMount y={-6} duration={0.18}>
+                  {MORE_LINKS.map((item) => {
+                    const active = pathname.startsWith(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        role="menuitem"
+                        onClick={() => setMoreOpen(false)}
+                        className={`block rounded-lg px-3.5 py-2.5 transition-colors ${
+                          active
+                            ? "bg-burgundy/10 text-burgundy"
+                            : "hover:bg-burgundy/5"
+                        }`}
+                      >
+                        <span className="block text-sm font-bold text-burgundy">
+                          {item.label}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-muted">
+                          {item.description}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </RevealOnMount>
               </div>
             )}
           </div>
@@ -193,55 +196,57 @@ export function SiteHeader() {
           aria-label="Mobile navigation"
           className="border-t border-gold/30 bg-ivory-soft px-4 py-4 shadow-md lg:hidden"
         >
-          <ul className="space-y-1">
-            {MAIN_LINKS.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={`block rounded-lg px-3 py-2.5 text-base font-bold ${
-                      active
-                        ? "bg-burgundy/10 text-burgundy"
-                        : "text-ink hover:bg-burgundy/5"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
+          <RevealOnMount y={-6} duration={0.2}>
+            <ul className="space-y-1">
+              {MAIN_LINKS.map((item) => {
+                const active =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname.startsWith(item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`block rounded-lg px-3 py-2.5 text-base font-bold ${
+                        active
+                          ? "bg-burgundy/10 text-burgundy"
+                          : "text-ink hover:bg-burgundy/5"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
 
-            <li className="pt-2">
-              <p className="px-3 pb-1 text-xs font-bold uppercase tracking-[0.18em] text-muted">
-                More
-              </p>
-              <ul className="space-y-1 pl-2">
-                {MORE_LINKS.map((item) => {
-                  const active = pathname.startsWith(item.href);
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        onClick={() => setMobileOpen(false)}
-                        className={`block rounded-lg px-3 py-2 text-base font-bold ${
-                          active
-                            ? "bg-burgundy/10 text-burgundy"
-                            : "text-ink hover:bg-burgundy/5"
-                        }`}
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </li>
-          </ul>
+              <li className="pt-2">
+                <p className="px-3 pb-1 text-xs font-bold uppercase tracking-[0.18em] text-muted">
+                  More
+                </p>
+                <ul className="space-y-1 pl-2">
+                  {MORE_LINKS.map((item) => {
+                    const active = pathname.startsWith(item.href);
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onClick={() => setMobileOpen(false)}
+                          className={`block rounded-lg px-3 py-2 text-base font-bold ${
+                            active
+                              ? "bg-burgundy/10 text-burgundy"
+                              : "text-ink hover:bg-burgundy/5"
+                          }`}
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </li>
+            </ul>
+          </RevealOnMount>
         </nav>
       )}
     </header>

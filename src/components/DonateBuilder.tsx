@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { AlertCircle, ArrowRight, ExternalLink, Lock } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DONATION_OPTIONS } from "@/data/rsii";
+import { RevealOnMount } from "@/components/motion/RevealOnMount";
 
 type CurrencyCode = "NGN" | "USD";
 
@@ -128,7 +129,8 @@ export function DonateBuilder() {
           </div>
 
           {donationType === "Project-Specific" && (
-            <div className="mt-6 space-y-3">
+            <RevealOnMount y={8} duration={0.26}>
+              <div className="mt-6 space-y-3">
               <label
                 htmlFor="donation-project"
                 className="block text-sm font-bold text-ink"
@@ -161,6 +163,7 @@ export function DonateBuilder() {
                 </p>
               </div>
             </div>
+            </RevealOnMount>
           )}
         </div>
 
@@ -293,10 +296,11 @@ export function DonateBuilder() {
           )}
 
           {showPendingNotice && (
-            <div
-              role="status"
-              className="mt-5 rounded-xl border border-burgundy/30 bg-ivory p-4 text-xs leading-relaxed text-ink"
-            >
+            <RevealOnMount y={8} duration={0.25}>
+              <div
+                role="status"
+                className="mt-5 rounded-xl border border-burgundy/30 bg-ivory p-4 text-xs leading-relaxed text-ink"
+              >
               <div className="flex items-start gap-2.5 text-burgundy">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <p className="font-bold">
@@ -323,6 +327,7 @@ export function DonateBuilder() {
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
+            </RevealOnMount>
           )}
         </div>
       </aside>

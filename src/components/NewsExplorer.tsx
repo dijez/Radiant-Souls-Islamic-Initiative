@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { ensureGsapPlugins, gsap, RSII_EASE } from "@/lib/gsap";
 import {
   NEWS_CATEGORIES,
   NEWS_UPDATES,
@@ -17,6 +18,32 @@ export function NewsExplorer() {
   const [activeCategory, setActiveCategory] =
     useState<NewsCategory>("All Updates");
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    ensureGsapPlugins();
+
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const cards = grid.querySelectorAll("[data-news-card]");
+      if (cards.length > 0) {
+        gsap.from(cards, {
+          y: 12,
+          opacity: 0,
+          duration: 0.42,
+          stagger: 0.06,
+          ease: RSII_EASE,
+          clearProps: "transform,opacity",
+        });
+      }
+    });
+
+    return () => {
+      mm.revert();
+    };
+  }, [activeCategory, visibleCount]);
 
   const featuredPrimary = NEWS_UPDATES[0];
   const featuredSecondary = NEWS_UPDATES.slice(1, 3);
@@ -168,10 +195,14 @@ export function NewsExplorer() {
             No updates are currently published in this category.
           </div>
         ) : (
-          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div
+            ref={gridRef}
+            className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+          >
             {visibleItems.map((item) => (
               <article
                 key={item.slug}
+                data-news-card
                 className="flex flex-col overflow-hidden rounded-2xl border border-burgundy/15 bg-ivory-soft shadow-sm"
               >
                 <div className="p-4 pb-0">

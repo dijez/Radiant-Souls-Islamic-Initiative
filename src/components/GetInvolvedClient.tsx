@@ -21,6 +21,7 @@ import {
   VolunteerIllustration,
 } from "@/components/GetInvolvedIllustrations";
 import { StatusBadge } from "@/components/StatusBadge";
+import { RevealOnMount } from "@/components/motion/RevealOnMount";
 
 type SectionKey = "join-programme" | "volunteer" | "partner" | "support";
 
@@ -284,7 +285,8 @@ export function GetInvolvedClient() {
           </button>
 
           {openSections["join-programme"] && (
-            <div className="border-t border-gold/30 px-6 py-6 sm:px-8 sm:py-8">
+            <RevealOnMount y={8} duration={0.28}>
+              <div className="border-t border-gold/30 px-6 py-6 sm:px-8 sm:py-8">
               <p className="max-w-3xl text-sm leading-relaxed text-ink/85 sm:text-base">
                 Programmes are listed below in order of availability: active
                 programmes first, followed by upcoming and planned initiatives.
@@ -336,6 +338,7 @@ export function GetInvolvedClient() {
                 ))}
               </div>
             </div>
+            </RevealOnMount>
           )}
         </section>
 
@@ -367,7 +370,8 @@ export function GetInvolvedClient() {
           </button>
 
           {openSections.volunteer && (
-            <div className="border-t border-gold/30 px-6 py-6 sm:px-8 sm:py-8">
+            <RevealOnMount y={8} duration={0.28}>
+              <div className="border-t border-gold/30 px-6 py-6 sm:px-8 sm:py-8">
               <div className="grid gap-10 lg:grid-cols-12">
                 <div className="space-y-5 lg:col-span-5">
                   <div>
@@ -495,7 +499,8 @@ export function GetInvolvedClient() {
 
                     {/* Minor Safeguarding & Parental Consent Gate */}
                     {vAge === "Under 18" && (
-                      <div className="mt-5 space-y-4 rounded-xl border border-navy/30 bg-navy/5 p-4">
+                      <RevealOnMount y={8} duration={0.25}>
+                        <div className="mt-5 space-y-4 rounded-xl border border-navy/30 bg-navy/5 p-4">
                         <div className="flex items-start gap-2.5 text-xs leading-relaxed text-navy">
                           <ShieldAlert
                             className="mt-0.5 h-4 w-4 shrink-0"
@@ -561,6 +566,7 @@ export function GetInvolvedClient() {
                           </span>
                         </label>
                       </div>
+                      </RevealOnMount>
                     )}
 
                     <div className="mt-4">
@@ -614,6 +620,7 @@ export function GetInvolvedClient() {
                 </div>
               </div>
             </div>
+            </RevealOnMount>
           )}
         </section>
 
@@ -645,7 +652,8 @@ export function GetInvolvedClient() {
           </button>
 
           {openSections.partner && (
-            <div className="border-t border-gold/30 px-6 py-6 sm:px-8 sm:py-8">
+            <RevealOnMount y={8} duration={0.28}>
+              <div className="border-t border-gold/30 px-6 py-6 sm:px-8 sm:py-8">
               <div className="grid gap-10 lg:grid-cols-12">
                 <div className="space-y-4 lg:col-span-5">
                   <h4 className="font-serif text-2xl font-semibold text-burgundy">
@@ -795,6 +803,7 @@ export function GetInvolvedClient() {
                 </div>
               </div>
             </div>
+            </RevealOnMount>
           )}
         </section>
 
@@ -826,7 +835,8 @@ export function GetInvolvedClient() {
           </button>
 
           {openSections.support && (
-            <div className="border-t border-gold/30 px-6 py-6 sm:px-8 sm:py-8">
+            <RevealOnMount y={8} duration={0.28}>
+              <div className="border-t border-gold/30 px-6 py-6 sm:px-8 sm:py-8">
               <p className="max-w-3xl text-sm leading-relaxed text-ink/85 sm:text-base">
                 Choose an initiative to support. Dedicated Selar donation links
                 are being finalised and tested prior to public launch; selecting
@@ -894,6 +904,7 @@ export function GetInvolvedClient() {
                 </div>
               </div>
             </div>
+            </RevealOnMount>
           )}
         </section>
       </div>
