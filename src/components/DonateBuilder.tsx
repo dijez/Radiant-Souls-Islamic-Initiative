@@ -1,13 +1,17 @@
 "use client";
 
-import Link from "next/link";
+
 import { useSearchParams } from "next/navigation";
-import { AlertCircle, ArrowRight, ExternalLink, Lock } from "lucide-react";
-import { useMemo, useState } from "react";
+import { AlertCircle, Lock } from "lucide-react"; import { useMemo, useState } from "react";
 import { DONATION_OPTIONS } from "@/data/rsii";
 import { RevealOnMount } from "@/components/motion/RevealOnMount";
+import {
+  DEFAULT_CURRENCY,
+  DONATION_CURRENCIES,
+  type CurrencyCode,
+} from "@/lib/currencies";
 
-type CurrencyCode = "NGN" | "USD";
+
 
 export function DonateBuilder() {
   const searchParams = useSearchParams();
@@ -23,9 +27,12 @@ export function DonateBuilder() {
     validInitial === "general" ? "General" : "Project-Specific"
   );
   const [selectedProjectId, setSelectedProjectId] = useState<string>(validInitial);
-  const [currency, setCurrency] = useState<CurrencyCode>("NGN");
+  const [currency, setCurrency] = useState<CurrencyCode>(DEFAULT_CURRENCY);
   const [customAmount, setCustomAmount] = useState<string>("");
-  const [showPendingNotice, setShowPendingNotice] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
+  const [donorName, setDonorName] = useState("");
+  const [donorEmail, setDonorEmail] = useState("");
 
   const projectOptions = useMemo(
     () => DONATION_OPTIONS.filter((opt) => opt.type === "Project-Specific"),
@@ -45,11 +52,20 @@ export function DonateBuilder() {
   const hasValidAmount =
     customAmount.trim() !== "" && Number.isFinite(parsedAmount) && parsedAmount > 0;
 
-  const currencySymbol = currency === "NGN" ? "₦" : "$";
+  const hasValidDonorDetails =
+    donorName.trim() !== "" &&
+    donorEmail.trim() !== "" &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(donorEmail.trim());
+
+  const currencyConfig = DONATION_CURRENCIES.find(
+    (item) => item.code === currency
+  );
+
+  const currencySymbol = currencyConfig?.symbol ?? "₦";
 
   function handleSelectType(type: "General" | "Project-Specific") {
     setDonationType(type);
-    setShowPendingNotice(false);
+    setCheckoutError("");
     if (type === "General") {
       setSelectedProjectId("general");
     } else if (selectedProjectId === "general") {
@@ -57,12 +73,65 @@ export function DonateBuilder() {
     }
   }
 
-  function handleProceed() {
-    if (activeOption.selarConfigured && activeOption.selarUrl) {
-      window.location.href = activeOption.selarUrl;
+  async function handleProceed() {
+    if (isSubmitting || !hasValidAmount || !hasValidDonorDetails) {
       return;
     }
-    setShowPendingNotice(true);
+
+    setIsSubmitting(true);
+    setCheckoutError("");
+
+    try {
+      const response = await fetch("/api/donations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          donorName: donorName.trim(),
+          donorEmail: donorEmail.trim(),
+          projectId: activeOption.id,
+          currency,
+          amount: customAmount.trim(),
+        }),
+      });
+
+      let result: {
+        ok?: boolean;
+        authorizationUrl?: unknown;
+        message?: unknown;
+      };
+
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error("The server returned an invalid response.");
+      }
+
+      if (
+        !response.ok ||
+        result.ok !== true ||
+        typeof result.authorizationUrl !== "string"
+      ) {
+        throw new Error(
+          typeof result.message === "string"
+            ? result.message
+            : "We could not initialize your donation. Please try again."
+        );
+      }
+
+      window.location.assign(result.authorizationUrl);
+    } catch (error) {
+      console.error("Donation checkout error:", error);
+
+      setCheckoutError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
+
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -83,19 +152,17 @@ export function DonateBuilder() {
               type="button"
               onClick={() => handleSelectType("General")}
               aria-pressed={donationType === "General"}
-              className={`rounded-xl border p-4 text-left transition-all ${
-                donationType === "General"
-                  ? "border-burgundy bg-burgundy text-ivory shadow-sm"
-                  : "border-gold/50 bg-ivory text-ink hover:border-burgundy/50"
-              }`}
+              className={`rounded-xl border p-4 text-left transition-all ${donationType === "General"
+                ? "border-burgundy bg-burgundy text-ivory shadow-sm"
+                : "border-gold/50 bg-ivory text-ink hover:border-burgundy/50"
+                }`}
             >
               <span className="block font-serif text-xl font-semibold">
                 General Donation
               </span>
               <span
-                className={`mt-1.5 block text-xs leading-relaxed ${
-                  donationType === "General" ? "text-ivory/85" : "text-muted"
-                }`}
+                className={`mt-1.5 block text-xs leading-relaxed ${donationType === "General" ? "text-ivory/85" : "text-muted"
+                  }`}
               >
                 Supports Islamic education, youth development, and community
                 service across RSII.
@@ -106,21 +173,19 @@ export function DonateBuilder() {
               type="button"
               onClick={() => handleSelectType("Project-Specific")}
               aria-pressed={donationType === "Project-Specific"}
-              className={`rounded-xl border p-4 text-left transition-all ${
-                donationType === "Project-Specific"
-                  ? "border-burgundy bg-burgundy text-ivory shadow-sm"
-                  : "border-gold/50 bg-ivory text-ink hover:border-burgundy/50"
-              }`}
+              className={`rounded-xl border p-4 text-left transition-all ${donationType === "Project-Specific"
+                ? "border-burgundy bg-burgundy text-ivory shadow-sm"
+                : "border-gold/50 bg-ivory text-ink hover:border-burgundy/50"
+                }`}
             >
               <span className="block font-serif text-xl font-semibold">
                 Project-Specific Donation
               </span>
               <span
-                className={`mt-1.5 block text-xs leading-relaxed ${
-                  donationType === "Project-Specific"
-                    ? "text-ivory/85"
-                    : "text-muted"
-                }`}
+                className={`mt-1.5 block text-xs leading-relaxed ${donationType === "Project-Specific"
+                  ? "text-ivory/85"
+                  : "text-muted"
+                  }`}
               >
                 Direct your contribution to a designated initiative or planned
                 Ramadan project.
@@ -131,38 +196,38 @@ export function DonateBuilder() {
           {donationType === "Project-Specific" && (
             <RevealOnMount y={8} duration={0.26}>
               <div className="mt-6 space-y-3">
-              <label
-                htmlFor="donation-project"
-                className="block text-sm font-bold text-ink"
-              >
-                Select Project Designation
-              </label>
-              <select
-                id="donation-project"
-                value={activeOption.id}
-                onChange={(e) => {
-                  setSelectedProjectId(e.target.value);
-                  setShowPendingNotice(false);
-                }}
-                className="w-full rounded-lg border border-burgundy/30 bg-ivory px-4 py-3 text-sm font-medium text-ink"
-              >
-                {projectOptions.map((project) => (
-                  <option key={project.id} value={project.id}>
-                    {project.title} — ({project.statusNote})
-                  </option>
-                ))}
-              </select>
+                <label
+                  htmlFor="donation-project"
+                  className="block text-sm font-bold text-ink"
+                >
+                  Select Project Designation
+                </label>
+                <select
+                  id="donation-project"
+                  value={activeOption.id}
+                  onChange={(e) => {
+                    setSelectedProjectId(e.target.value);
+                    setCheckoutError("");
+                  }}
+                  className="w-full rounded-lg border border-burgundy/30 bg-ivory px-4 py-3 text-sm font-medium text-ink"
+                >
+                  {projectOptions.map((project) => (
+                    <option key={project.id} value={project.id}>
+                      {project.title} — ({project.statusNote})
+                    </option>
+                  ))}
+                </select>
 
-              <div className="rounded-xl border border-gold/40 bg-ivory p-4 text-xs leading-relaxed text-ink/85">
-                <p className="font-bold text-burgundy">{activeOption.title}</p>
-                <p className="mt-1">{activeOption.description}</p>
-                <p className="mt-2 font-medium text-navy">
-                  Restricted Fund Note: Restricted donations are tracked
-                  separately in RSII&apos;s financial register and applied
-                  according to approved project terms.
-                </p>
+                <div className="rounded-xl border border-gold/40 bg-ivory p-4 text-xs leading-relaxed text-ink/85">
+                  <p className="font-bold text-burgundy">{activeOption.title}</p>
+                  <p className="mt-1">{activeOption.description}</p>
+                  <p className="mt-2 font-medium text-navy">
+                    Restricted Fund Note: Restricted donations are tracked
+                    separately in RSII&apos;s financial register and applied
+                    according to approved project terms.
+                  </p>
+                </div>
               </div>
-            </div>
             </RevealOnMount>
           )}
         </div>
@@ -184,19 +249,18 @@ export function DonateBuilder() {
               aria-label="Select currency"
               className="inline-flex rounded-full border border-burgundy/25 bg-ivory p-1"
             >
-              {(["NGN", "USD"] as const).map((code) => (
+              {DONATION_CURRENCIES.map((item) => (
                 <button
-                  key={code}
+                  key={item.code}
                   type="button"
-                  onClick={() => setCurrency(code)}
-                  aria-pressed={currency === code}
-                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
-                    currency === code
-                      ? "bg-burgundy text-ivory"
-                      : "text-burgundy hover:bg-burgundy/5"
-                  }`}
+                  onClick={() => setCurrency(item.code)}
+                  aria-pressed={currency === item.code}
+                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${currency === item.code
+                    ? "bg-burgundy text-ivory"
+                    : "text-burgundy hover:bg-burgundy/5"
+                    }`}
                 >
-                  {code === "NGN" ? "NGN (₦)" : "USD ($)"}
+                  {item.label}
                 </button>
               ))}
             </div>
@@ -229,10 +293,66 @@ export function DonateBuilder() {
                 value={customAmount}
                 onChange={(e) => {
                   setCustomAmount(e.target.value);
-                  setShowPendingNotice(false);
+                  setCheckoutError("");
                 }}
                 placeholder="Enter amount"
                 className="w-full rounded-lg border border-burgundy/30 bg-ivory py-3 pr-4 pl-10 text-base font-medium text-ink placeholder:text-muted/60"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* STEP 3: DONER DETAILS */}
+        <div className="rounded-2xl border border-gold/45 bg-ivory-soft p-6 shadow-sm sm:p-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-navy">
+              Step 3 — Donor Details
+            </p>
+            <h2 className="mt-1 font-serif text-2xl font-semibold text-burgundy">
+              Your Information
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              Please provide your details so we can record your donation and process
+              your payment.
+            </p>
+          </div>
+
+          <div className="mt-5 space-y-5">
+            <div>
+              <label
+                htmlFor="donor-name"
+                className="block text-sm font-bold text-ink"
+              >
+                Full Name
+              </label>
+              <input
+                id="donor-name"
+                type="text"
+                autoComplete="name"
+                required
+                value={donorName}
+                onChange={(e) => setDonorName(e.target.value)}
+                placeholder="Enter your full name"
+                className="mt-2 w-full rounded-lg border border-burgundy/30 bg-ivory px-4 py-3 text-base text-ink placeholder:text-muted/60"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="donor-email"
+                className="block text-sm font-bold text-ink"
+              >
+                Email Address
+              </label>
+              <input
+                id="donor-email"
+                type="email"
+                autoComplete="email"
+                required
+                value={donorEmail}
+                onChange={(e) => setDonorEmail(e.target.value)}
+                placeholder="Enter your email address"
+                className="mt-2 w-full rounded-lg border border-burgundy/30 bg-ivory px-4 py-3 text-base text-ink placeholder:text-muted/60"
               />
             </div>
           </div>
@@ -274,60 +394,45 @@ export function DonateBuilder() {
             </div>
             <div className="flex items-start justify-between gap-4">
               <dt className="text-muted">Payment Platform</dt>
-              <dd className="text-right font-bold text-navy">Selar</dd>
+              <dd className="text-right font-bold text-navy">Paystack</dd>
             </div>
           </dl>
 
           <button
             type="button"
             onClick={handleProceed}
-            disabled={!hasValidAmount}
+            disabled={
+              !hasValidAmount ||
+              !hasValidDonorDetails ||
+              isSubmitting
+            }
             className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-burgundy px-6 py-3.5 text-sm font-bold text-ivory shadow-sm transition-colors hover:bg-burgundy-dark disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Lock className="h-4 w-4" aria-hidden="true" />
-            <span>Proceed to Donate via Selar</span>
-            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            <span>
+              {isSubmitting ? "Preparing Checkout..." : "Proceed to Donate"}
+            </span>
           </button>
 
-          {!hasValidAmount && (
+          {!hasValidAmount || !hasValidDonorDetails ? (
             <p className="mt-2 text-center text-xs text-muted">
-              Enter a custom amount to review your checkout readiness.
+              Enter a valid donation amount, your full name, and email address to continue.
             </p>
-          )}
+          ) : null}
 
-          {showPendingNotice && (
-            <RevealOnMount y={8} duration={0.25}>
-              <div
-                role="status"
-                className="mt-5 rounded-xl border border-burgundy/30 bg-ivory p-4 text-xs leading-relaxed text-ink"
-              >
-              <div className="flex items-start gap-2.5 text-burgundy">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <p className="font-bold">
-                  Selar Checkout Integration Pending Verification (Stage 4)
-                </p>
+          {checkoutError && (
+            <div
+              role="alert"
+              className="mt-5 rounded-xl border border-red-300 bg-red-50 p-4 text-xs leading-relaxed text-red-800"
+            >
+              <div className="flex items-start gap-2.5">
+                <AlertCircle
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <p>{checkoutError}</p>
               </div>
-              <p className="mt-2 text-muted">
-                Per RSII&apos;s launch rules, live payment links are only enabled
-                once the official Selar account, project-specific checkout URLs,
-                custom-amount support, international currencies, and
-                reconciliation references are verified and tested.
-              </p>
-              <p className="mt-2 text-muted">
-                No payment has been charged, and no donation receipt is issued
-                until Selar confirms payment.
-              </p>
-              <Link
-                href={`/contact?category=Donations+%26+Project+Support&subject=${encodeURIComponent(
-                  `Donation Support Enquiry: ${activeOption.title}`
-                )}`}
-                className="mt-3 inline-flex items-center gap-1.5 font-bold text-burgundy underline decoration-gold underline-offset-4"
-              >
-                <span>Enquire About Supporting {activeOption.title}</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
             </div>
-            </RevealOnMount>
           )}
         </div>
       </aside>

@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS donations (
   paid_at TIMESTAMPTZ,
   verified_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
 CONSTRAINT donations_id_reference_unique UNIQUE (id, reference)
 
@@ -106,19 +106,33 @@ CREATE INDEX IF NOT EXISTS idx_donation_events_donation_id
 CREATE INDEX IF NOT EXISTS idx_donation_events_reference
   ON donation_events (reference, recorded_at ASC);
 
--- Prevent changes to existing audit history
+-- Prevent changes to existing audit history.
 CREATE OR REPLACE FUNCTION prevent_donations_event_changes()
 RETURNS TRIGGER AS $$
 BEGIN
-    RAISE EXCEPTION
-    'Donation audit records cannot be updated or deleted';
+  RAISE EXCEPTION
+    'Donation audit records cannot be updated, deleted, or truncated.';
 END;
 $$ LANGUAGE plpgsql;
 
--- Trigger to enforce immutable audit history
+-- Remove existing triggers first so this section can be safely rerun.
+DROP TRIGGER IF EXISTS donation_events_immutable
+  ON donation_events;
+
+DROP TRIGGER IF EXISTS donation_events_no_truncate
+  ON donation_events;
+
+-- Prevent updating or deleting individual audit records.
+DROP TRIGGER IF EXISTS donation_events_immutable ON donation_events;
 CREATE TRIGGER donation_events_immutable
 BEFORE UPDATE OR DELETE ON donation_events
-FOR EACH ROW 
+FOR EACH ROW
+EXECUTE FUNCTION prevent_donations_event_changes();
+
+-- Prevent clearing the entire audit table with TRUNCATE.
+CREATE TRIGGER donation_events_no_truncate
+BEFORE TRUNCATE ON donation_events
+FOR EACH STATEMENT
 EXECUTE FUNCTION prevent_donations_event_changes();
 
 
@@ -149,7 +163,7 @@ CREATE TABLE IF NOT EXISTS paystack_webhook_events (
 
   received_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   processed_at TIMESTAMPTZ,
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 );
 
 CREATE INDEX IF NOT EXISTS idx_webhook_events_processing
