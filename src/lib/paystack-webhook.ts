@@ -158,6 +158,7 @@ export async function processWebhookEventById(
       id = ${webhookId}
       AND processing_status IN ('pending', 'failed')
       AND is_permanent_failure = FALSE
+      AND attempt_count < ${MAX_WEBHOOK_RETRY_ATTEMPTS}
       AND (locked_until IS NULL OR locked_until < NOW())
       AND (next_retry_at IS NULL OR next_retry_at <= NOW())
     RETURNING
@@ -272,6 +273,7 @@ export async function recoverPendingWebhookEvents(
     WHERE
       processing_status IN ('pending', 'failed')
       AND is_permanent_failure = FALSE
+      AND attempt_count < ${MAX_WEBHOOK_RETRY_ATTEMPTS}
       AND (locked_until IS NULL OR locked_until < NOW())
       AND (next_retry_at IS NULL OR next_retry_at <= NOW())
     ORDER BY received_at ASC
@@ -305,7 +307,8 @@ export async function recoverPendingWebhookEvents(
     FROM paystack_webhook_events
     WHERE
       processing_status IN ('pending', 'failed')
-      AND is_permanent_failure = FALSE;
+      AND is_permanent_failure = FALSE
+      AND attempt_count < ${MAX_WEBHOOK_RETRY_ATTEMPTS};
   `;
 
   summary.remaining = Number(remainingRows[0]?.count ?? 0);

@@ -10,8 +10,6 @@ import {
   processWebhookEventById,
 } from "@/lib/paystack-webhook";
 
-export const runtime = "nodejs";
-
 const MAX_BODY_SIZE = 1024 * 1024;
 
 type JsonRecord = Record<string, unknown>;

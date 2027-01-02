@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "reconcile-paystack-webhooks": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/paystack/webhook/reconcile",
+      "requestMethod": "GET"
+    }
+  }
+}
+
